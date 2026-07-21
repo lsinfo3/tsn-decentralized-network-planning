@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 from math import inf, ceil
+from pathlib import Path
 from pprint import pprint
 from typing import Iterable, List, Dict, Literal
 
@@ -140,6 +141,9 @@ def create_arrival_curve_single_ingress(sc_ingress: Service_curve, ingress_bw: f
         spnc_ac.debug_dict = { "fallback": "SP_NC" }
         return spnc_ac
 
+    bendpos1 = max(0.0, bendpos1)
+    bendpos2 = max(bendpos1, bendpos2)
+
     fplc = Four_piece_linear_curve(max_fs, bendpos1, bendpos2, ingress_bw, idle_slope, acc_rate)
     if add_debug_dict:
         fplc.debug_dict = {
@@ -184,6 +188,7 @@ def create_arrival_curve(topo: Topology, link: Link, priority: int, add_debug_di
             maxfs = max([s.maxFrameSize for s in topo.get_streams_of_link(prev_link) if s.priority == priority]) + PREAMBLE + IPG
             sc_prev_link = create_service_curve(topo, prev_link, priority, use_slope_upper_bounds=True)
             curve_list.append(create_arrival_curve_single_ingress(sc_prev_link, prev_link.bandwidth, maxfs, streams_from_single_port, add_debug_dict=add_debug_dicts))
+
     return Full_arrival_curve(curve_list)
 
 
@@ -264,7 +269,7 @@ def bounds_cbsa_serialized(topo: Topology, link: Link, priority: int, max_be_fra
     relevant_data_rate = sum(s.rate for s in relevant_streams)
 
     if len(relevant_streams) == 0:
-        delay = 0
+        delay = max_be_frame * 1e9 / link.bandwidth
         queue = 0
     elif relevant_data_rate > topo.max_bandwidths[link][priority]:
         delay = inf
@@ -294,6 +299,16 @@ def bounds_cbsa_serialized(topo: Topology, link: Link, priority: int, max_be_fra
         #     plot = plot_curves([(arrival_curve, "CBS_AC"), (prio_service_curve, "CBS_SC")], "CBS")
         #     save_as_pdf_pages([plot + mytheme()], "/tmp/sp-ats/cbs.pdf", verbose=False)
 
+        # if priority == 5 and link.name == "switch-receiver":
+        #     TMP_FILENAME = Path("/tmp/wtf").read_text().replace(".csv", f"_{priority}_{link.name}.pdf")
+        #     plot = plot_curves([(arrival_curve, "CBS_AC"), (prio_service_curve, "CBS_SC")], "CBS")
+        #     print(f"Saving into {TMP_FILENAME}")
+        #     save_as_pdf_pages([plot + mytheme()], TMP_FILENAME, verbose=False)
+
+    # corner case: if something weird happens...
+    if delay < 0:
+        delay = inf
+        queue = inf
 
     match return_types.lower():
         case "delay":

@@ -88,7 +88,7 @@ topo.add_stream(
            maxFrameSize = 120*8)  # bits
 )
 
-#topo = industrial_scenario("big")
+#topo = industrial_scenario("small")
 
             # prio = (0,   1,   2,   3,   4,   5,   6,     7    )
 per_hop_guarantees = (inf, inf, inf, inf, 3e6, 3e6, 300e3, 300e3)
@@ -115,11 +115,11 @@ topo.set_group_queues("C", per_hop_guarantees)
 
 json_str = json_export(topo)
 print(json_str)
-topo2 = json_import(json_str)
-
-print(f"{len(topo.nodes)=}, {len(topo2.nodes)=}, {len(topo.links)=}, {len(topo2.links)=}, {len(topo.get_all_streams())=}, {len(topo2.get_all_streams())=}")
-
-print("\n\n\n")
-print(f"delay: {topo2.groups_delay_config}")
-print(f"bw: {topo2.groups_bw_config}")
-print(f"queue: {topo2.groups_queue_config}")
+# topo2 = json_import(json_str)
+#
+# print(f"{len(topo.nodes)=}, {len(topo2.nodes)=}, {len(topo.links)=}, {len(topo2.links)=}, {len(topo.get_all_streams())=}, {len(topo2.get_all_streams())=}")
+#
+# print("\n\n\n")
+# print(f"delay: {topo2.groups_delay_config}")
+# print(f"bw: {topo2.groups_bw_config}")
+# print(f"queue: {topo2.groups_queue_config}")

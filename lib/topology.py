@@ -292,6 +292,12 @@ class Topology(object):
         for link in self.links:
             self.max_queue_sizes[link] = max_queue_sizes
 
+    def update_queue_sizes_dict(self, max_queue_dict: Dict[Link, Tuple]) -> None:
+        if not self.max_queue_sizes:
+            self.max_queue_sizes = {}
+        for link, tuple in max_queue_dict.items():
+            self.max_queue_sizes[link] = tuple
+
     def add_node(self, n: Node) -> Node:
         if n not in self.nodes:
             self.nodes.append(n)

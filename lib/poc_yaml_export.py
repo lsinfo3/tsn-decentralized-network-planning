@@ -78,7 +78,7 @@ def get_dict_combined(topo: Topology,
     for node in chain(topo.hosts, topo.switches):
         poc_dict[node.name] = {
             "PortStates": [],
-            "device_type": "print",
+            "device_type": "simple_print",
             "misc": {
                 "example": "The misc. area can contain device-specific configuration fields which can be used by the HAL."
             },

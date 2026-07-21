@@ -41,9 +41,9 @@ def plot_curves(curve_label_list: List[Tuple[Any, str]], title: str, start: int 
     curve_df_list = [curve_to_df(c, l, start, stop, step) for c, l in curve_label_list]
     df = pd.concat(curve_df_list)
     plot = (ggplot(df)
-            + aes(x="x / 1e3", y="fx", color="label", linetype="type")
+            + aes(x="x / 1e6", y="fx / 8000", color="label", linetype="type")
             + geom_line()
-            + labs(x="time t [µs]", y="curve(t)", color="label")
+            + labs(x="time t [ms]", y="curve(t) [kB]", color="label")
             + ggtitle(title)
             + theme_light()
             + theme(strip_text_x=element_text(color = "0.2", size = 8, margin = {'t':3, 'b':1, 'l':0, 'r':0, 'units': "pt"}),
@@ -60,10 +60,10 @@ def plot_curves(curve_label_list: List[Tuple[Any, str]], title: str, start: int 
 
         delay = round((scpos_x - bendpos_x) / 1e3)
         delaystr = f"{delay} µs"
-        annotate_xpos = (bendpos_x + scpos_x) / 2 / 1e3
+        annotate_xpos = (bendpos_x + scpos_x) / 2 / 1e6
 
-        plot += geom_line(data=delay_df, mapping=aes(x="x / 1e3", y="y"))
-        plot += annotate("text", x = annotate_xpos, y = bendpos_y, label = delaystr)
+        plot += geom_line(data=delay_df, mapping=aes(x="x / 1e6", y="y / 8000"))
+        plot += annotate("text", x = annotate_xpos, y = bendpos_y / 8000, label = delaystr)
 
     if annotations.lower() in ["queue", "both"]:
         offset = max(bendpos_x, sc.offset)

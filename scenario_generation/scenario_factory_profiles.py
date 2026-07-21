@@ -10,7 +10,7 @@ from scenario_generation.two_layer_tree import two_layer_tree
 from visualization.topology_visualization import topo_to_graph
 
 
-def industrial_scenario(size: Literal["small", "medium", "big"]) -> Topology:
+def industrial_scenario(size: Literal["small", "medium", "big"], stream_number_multiplier: int = 1) -> Topology:
     sizes = ["small", "medium", "big"]
     if size not in sizes:
         raise ValueError(f"size may only be one of {sizes}, not '{size}'")
@@ -19,12 +19,13 @@ def industrial_scenario(size: Literal["small", "medium", "big"]) -> Topology:
     if size == "small":
         topo = linear_branches(main_length=[2,5], branches_per_main_switch=1, branch_length=[1,3], hosts_per_branch_switch=[3,6], main_link_speed=1e9, branch_link_speed=1e8, connect_to_ring={True, False}, num_join_points=2)
 
-        topo.add_streams(create_streams_for_topology(topo, num_streams=30, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], max_pathlen=2))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=30, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=3, max_pathlen=3))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=20, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=4, max_pathlen=4))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=15, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=5, max_pathlen=5))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=10, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=6, max_pathlen=6))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=5,  burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=7, max_pathlen=7))
+        for k in range(stream_number_multiplier):
+            topo.add_streams(create_streams_for_topology(topo, num_streams=30, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], max_pathlen=2))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=30, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=3, max_pathlen=3))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=20, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=4, max_pathlen=4))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=15, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=5, max_pathlen=5))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=10, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=6, max_pathlen=6))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=5,  burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=7, max_pathlen=7))
 
 
     elif size == "medium":
@@ -51,12 +52,13 @@ def industrial_scenario(size: Literal["small", "medium", "big"]) -> Topology:
                 # print(f"    --> {n1.name}, {n2.name}")
                 n1.addNeigh(n2, 1e8)
 
-        topo.add_streams(create_streams_for_topology(topo, num_streams=70, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], max_pathlen=2))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=50, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=3, max_pathlen=3))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=40, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=4, max_pathlen=4))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=30, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=5, max_pathlen=5))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=20, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=6, max_pathlen=6))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=10, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=7, max_pathlen=7))
+        for k in range(stream_number_multiplier):
+            topo.add_streams(create_streams_for_topology(topo, num_streams=70, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], max_pathlen=2))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=50, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=3, max_pathlen=3))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=40, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=4, max_pathlen=4))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=30, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=5, max_pathlen=5))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=20, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=6, max_pathlen=6))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=10, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=7, max_pathlen=7))
 
 
     else:  # big
@@ -87,12 +89,13 @@ def industrial_scenario(size: Literal["small", "medium", "big"]) -> Topology:
                 # print(f"    --> {n1.name}, {n2.name}")
                 n1.addNeigh(n2, 1e8)
 
-        topo.add_streams(create_streams_for_topology(topo, num_streams=100, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], max_pathlen=2))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=100, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=3, max_pathlen=3))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=80,  burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=4, max_pathlen=4))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=60,  burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=5, max_pathlen=5))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=50,  burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=6, max_pathlen=6))
-        topo.add_streams(create_streams_for_topology(topo, num_streams=40,  burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=7, max_pathlen=7))
+        for k in range(stream_number_multiplier):
+            topo.add_streams(create_streams_for_topology(topo, num_streams=100, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], max_pathlen=2))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=100, burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=3, max_pathlen=3))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=80,  burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=4, max_pathlen=4))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=60,  burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=5, max_pathlen=5))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=50,  burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=6, max_pathlen=6))
+            topo.add_streams(create_streams_for_topology(topo, num_streams=40,  burst_range=[64 * 8, 1000 * 8], rate_range=[10e3, 50e6, "log"], prio_range=[4, 7], min_pathlen=7, max_pathlen=7))
 
 
     # Create initial coordinates

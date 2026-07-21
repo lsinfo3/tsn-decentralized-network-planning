@@ -21,6 +21,7 @@ from scenario_generation.scenario_factory_profiles import industrial_scenario
 
 
 MODELS = ("sp_simple", "sp_nc", "ats", "cqf", "cbsa_nc")
+ALL_SIZES = ["line", "small", "medium", "big"]
 
 
 def main(path: str, size: str, num: int, initialid: int, global_config: bool, overhead_const: float, limit_const: float, overwrite: bool, models: Tuple[str] = MODELS, priority_override: int = None, idle_slope_7_override: float = None, **kwargs):
@@ -31,7 +32,7 @@ def main(path: str, size: str, num: int, initialid: int, global_config: bool, ov
     Path(path).mkdir(parents=True, exist_ok=True)
 
     if size == "all":
-        sizes = ["medium", "small", "big"]
+        sizes = ALL_SIZES
     else:
         sizes = [size]
 
@@ -46,10 +47,10 @@ def main(path: str, size: str, num: int, initialid: int, global_config: bool, ov
 
                 if overwrite_only_now:
                     to_remove = []
-                    for fname in glob.glob(fileprefix + "*"):
+                    for fname in glob.glob(fileprefix + "_*"):
                         to_remove.append(fname)
                     if to_remove:
-                        print(f"Warning: Overwriting / removing {len(to_remove)} files with pattern '{fileprefix}*'...")
+                        print(f"Warning: Overwriting / removing {len(to_remove)} files with pattern '{fileprefix}_*'...")
                         for fname in to_remove:
                             os.remove(fname)
                     overwrite_only_now = False
@@ -63,7 +64,7 @@ def main(path: str, size: str, num: int, initialid: int, global_config: bool, ov
                     continue
                 print(f"{time.strftime('[%H:%M:%S]')} --- Starting with {fileprefix}... ---")
 
-                if size == "line":
+                if current_size == "line":
                     scenario = linear_branches(main_length=1, branches_per_main_switch=1, branch_length=25, hosts_per_branch_switch=4, main_link_speed=1e8, branch_link_speed=1e8, connect_to_ring=False)
                     sw0 = [n for n in scenario.nodes if n.name == "main_sw0"][0]
                     plc = scenario.create_and_add_links(sw0, Controller("plc"), 1e8)
@@ -167,7 +168,7 @@ if __name__ == '__main__':
     parser.add_argument("-ow", "--overwrite", help="overwrite existing results in the given path", action=argparse.BooleanOptionalAction)
     parser.add_argument("-c", "--cores", type=int, help="number of cores to use for the job; 0 means CPUCOUNT-1", default=1)
     parser.add_argument("-e", "--evaluate", help="run the plotting script on the same path after finishing", action=argparse.BooleanOptionalAction)
-    parser.add_argument("-m", "--models", type=str, help="list of models to evaluate, comma separated", default="sp_simple,sp_nc,ats,cqf,cbsa_nc")
+    parser.add_argument("-m", "--models", type=str, help="list of models to evaluate, comma separated", default=",".join(MODELS))
     parser.add_argument("-pr", "--priority_override", type=int, help="replace all streams' priorities with this one", required=False)
     parser.add_argument("-idsl", "--idle-slope-7-override", type=float, help="override the idle slope of priority 7 with this value (from 0 to 1, will be multiplied with bandwidth)", required=False)
     args = parser.parse_args()

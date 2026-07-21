@@ -3,6 +3,7 @@ from math import inf
 from lib.topology import Topology, Switch, Host
 from lib.stream import Stream
 from lib.poc_yaml_export import get_yml_combined, export_yml_combined
+from scenario_generation.scenario_factory_profiles import industrial_scenario
 
 topo = Topology()
 sw1 = topo.add_node(Switch("sw1"))
@@ -86,16 +87,16 @@ topo.add_stream(
            maxFrameSize = 120*8)  # bits
 )
 
-#topo = industrial_scenario("big")
+topo = industrial_scenario("small")
 
             # prio = (0,   1,   2,   3,   4,   5,   6,     7    )
-per_hop_guarantees = (inf, inf, inf, inf, 3e6, 3e6, 300e3, 300e3)
+per_hop_guarantees = (inf, inf, inf, inf, 5e6, 2e6, 1e6, 500e3)
 topo.update_guarantees_all_links(per_hop_guarantees)
 topo.set_group_delays("A", per_hop_guarantees)
 topo.set_group_delays("B", per_hop_guarantees)
 topo.set_group_delays("C", per_hop_guarantees)
 
-topo.update_guarantees_dict({topo.get_link_by_name("sw3-gnc3"): (inf, inf, inf, inf, 3e6, 3e6, 300e3, 40000)})
+#topo.update_guarantees_dict({topo.get_link_by_name("sw3-gnc3"): (inf, inf, inf, inf, 3e6, 3e6, 300e3, 40000)})
 
          # prio = (0,   1,   2,   3,   4,     5,     6,     7    )
 max_idle_slopes = (inf, inf, inf, inf, 200e6, 200e6, 200e6, 200e6)
@@ -105,18 +106,18 @@ topo.set_group_bws("B", max_idle_slopes)
 topo.set_group_bws("C", max_idle_slopes)
 
             # prio = (0,   1,   2,   3,   4,   5,   6,     7    )
-per_hop_guarantees = (inf, inf, inf, inf, 3e6, 3e6, 300e3, 300e3)
+per_hop_guarantees = (inf, inf, inf, inf, 5e6, 2e6, 1e6, 500e3)
 topo.update_queue_sizes_all_links(per_hop_guarantees)
 topo.set_group_queues("A", per_hop_guarantees)
 topo.set_group_queues("B", per_hop_guarantees)
 topo.set_group_queues("C", per_hop_guarantees)
 
-ip_prefix = "10.0.0."
-next_ip_host = 1
-for node in topo.nodes:
-       node.rap_ip = f"{ip_prefix}{next_ip_host}"
-       node.api_ip = node.rap_ip
-       next_ip_host += 1
+# ip_prefix = "10.0.0."
+# next_ip_host = 1
+# for node in topo.nodes:
+#        node.rap_ip = f"{ip_prefix}{next_ip_host}"
+#        node.api_ip = node.rap_ip
+#        next_ip_host += 1
 
 yaml_str = get_yml_combined(topo=topo)
 print(yaml_str[0])

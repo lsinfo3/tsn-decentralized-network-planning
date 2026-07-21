@@ -2,6 +2,7 @@ from math import inf
 from typing import List, Dict, Tuple
 
 from evaluation.eval_tools import apply_delay_model_to_topology
+from evaluation.model_str_to_fct import model_str_to_fct
 from lib.stream import Stream
 from lib.topology import Topology, Link
 
@@ -9,9 +10,9 @@ from lib.topology import Topology, Link
 INF_LIMIT = 3_600_000_000_000  # 1 hour in nanoseconds
 
 
-def auto_config(topo: Topology, model: str, per_hop: bool = True, OVERHEAD_CONST: float = 1.01, LIMIT_CONST: float = 0.95, skip_bandwidth: bool = False):
+def auto_config(topo: Topology, model: str, per_hop: bool = True, OVERHEAD_CONST: float = 1.01, LIMIT_CONST: float = 0.95, skip_bandwidth: bool = False, print_stuff: bool = True):
     if model == "cqf" and per_hop:
-        print(f"Warning: Cannot perform per_hop configuration for CQF, setting per_hop=False")
+        if print_stuff: print(f"Warning: Cannot perform per_hop configuration for CQF, setting per_hop=False")
         per_hop = False
 
     # Pre-filter step: remove problematic streams, so that no link's bandwidth is exceeded
@@ -40,7 +41,7 @@ def auto_config(topo: Topology, model: str, per_hop: bool = True, OVERHEAD_CONST
 
                 replaced_streams += 1
 
-        print(f"Warning: Replaced/removed {replaced_streams} streams, limiting bandwidth to {LIMIT_CONST*100:.1f}%")
+        if print_stuff: print(f"Warning: Replaced/removed {replaced_streams} streams, limiting bandwidth to {LIMIT_CONST*100:.1f}%")
         topo._fixed_exceeding_bandwidths = True
 
     # Initialize bandwidth budgets based on the filtered streams
@@ -71,7 +72,7 @@ def auto_config(topo: Topology, model: str, per_hop: bool = True, OVERHEAD_CONST
         diff = False
         delay_dict = apply_delay_model_to_topology(topo, model)
         if iter % 1000 == 0:
-            print(f"Warning: Starting with autoconf iteration {iter} for model {model}...")
+            if print_stuff: print(f"Warning: Starting with autoconf iteration {iter} for model {model}...")
 
         # TEMP! DEBUG STUFF!
         # obsv_link = topo.get_link_by_name("branch_0.0_sw19-d_main0.branch0_branchdepth19_dev12")
@@ -105,7 +106,7 @@ def auto_config(topo: Topology, model: str, per_hop: bool = True, OVERHEAD_CONST
     # Update queue sizes (this is not the focus of autoconfig - just so that there is no error later)
     topo.update_queue_sizes_all_links((inf, inf, inf, inf, inf, inf, inf, inf))
 
-    print(f"Info: Needed {iter} iterations to compute latency bounds for model {model}")
+    if print_stuff: print(f"Info: Needed {iter} iterations to compute latency bounds for model {model}")
 
 
 def update_guarantees(topo: Topology, delay_dict: Dict[Link, Tuple], per_hop: bool) -> None:
@@ -132,3 +133,46 @@ def update_guarantees(topo: Topology, delay_dict: Dict[Link, Tuple], per_hop: bo
                     max_links[prio] = link.name
         #print(f"New max configs for prio 7: {max_configs[7]} on link {max_links[7]}")
         topo.update_guarantees_all_links(tuple(max_configs))
+
+
+
+def auto_config_single_link(topo: Topology, model: str, link: Link, OVERHEAD_CONST: float = 1.01):
+    # Configure bandwidth first
+    bandwidth_budgets = [inf, inf, inf, inf]
+    for prio in range(4,8):
+        budget = sum([x.rate for x in topo.get_streams_of_link(link) if x.priority == prio]) * OVERHEAD_CONST
+        if budget == 0: budget = 1  # prevent division by zero during export
+        bandwidth_budgets.append(budget)
+    bandwidth_dict = {link: tuple(bandwidth_budgets)}
+    topo.update_bandwidths_dict(bandwidth_dict)
+
+    # Initialize current latencies
+    old_delays = (inf, inf, inf, inf, 4, 5, 6, 7)
+    model_fct = model_str_to_fct(model)
+
+    # Iteratively compute latency bounds until they stop changing
+    diff = True
+    while diff:
+        # Set last delay as new config and prepare
+        topo.update_guarantees_dict({link: old_delays})
+        new_delays = []
+
+        # Obtain new delays
+        for prio in range(len(topo.max_delays[link])):
+            if topo.max_delays[link][prio] == inf:
+                new_delays.append(inf)
+            else:
+                new_delays.append(model_fct(topo, link, prio))
+
+        # Check whether it actually changed much
+        diff = False
+        for prio, delay in enumerate(new_delays):
+            if delay > topo.max_delays[link][prio]:
+                diff = True
+                break
+
+        # Update old_delays for next iteration
+        old_delays = tuple(f * OVERHEAD_CONST for f in new_delays)
+
+    # Update queue sizes (this is not the focus of autoconfig - just so that there is no error later)
+    topo.update_queue_sizes_dict({link: (inf, inf, inf, inf, inf, inf, inf, inf)})
