@@ -1,0 +1,9 @@
+Flask
+Flask-Cors
+matplotlib
+mizani
+networkx
+numpy
+pandas
+plotnine
+PyYAML
