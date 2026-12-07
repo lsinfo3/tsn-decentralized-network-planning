@@ -58,7 +58,7 @@ python serverStart.py
 
 ### 3. Core Library (`lib/`)
 
-The `lib` directory contains the core classes and functions used across the project:
+The directories `lib` and `analysis` contain the core classes and functions used across the project:
 - **Latency Analysis**: Computes end-to-end delays and bounds for TSN streams.
 - **Auto-config**: Automatically generates feasible network configurations and schedules for TSN shapers.
 - **Data Structures**: Handles the representation of topology and streams.
